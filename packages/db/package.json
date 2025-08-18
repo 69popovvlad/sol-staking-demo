@@ -1,0 +1,26 @@
+{
+  "name": "@staking/db",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p .",
+    "generate": "drizzle-kit generate",
+    "push": "drizzle-kit push",
+    "studio": "drizzle-kit studio"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "0.31.1",
+    "drizzle-orm": "0.43.1",
+    "pg": "8.15.6",
+    "postgres": "3.4.5"
+  },
+  "devDependencies": {
+    "@types/pg": "8.11.13",
+    "dotenv": "16.5.0",
+    "dotenv-cli": "8.0.0",
+    "drizzle-kit": "0.31.0",
+    "typescript": "5.8.3"
+  }
+}

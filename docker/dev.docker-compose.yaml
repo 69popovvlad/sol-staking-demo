@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  staking-db:
+    image: postgres:15-alpine
+    container_name: staking-db
+    restart: always
+    ports:
+      - "${POSTGRES_PORT:-5400}:5432"
+    volumes:
+      - ./.storage/postgresql:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-root}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mysecretpassword}
+      POSTGRES_DB: ${POSTGRES_DB:-staking-db}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-root} -d ${POSTGRES_DB:-staking-db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - staking-network
+
+  staking-migrations:
+    build:
+      context: ../
+      dockerfile: ./docker/dev.Dockerfile
+      target: migrations  # Use the migrations stage to reduce iamge size
+      args:
+        - POSTGRES_URL=${POSTGRES_URL}
+    container_name: staking-migrations
+    environment:
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-root}:${POSTGRES_PASSWORD:-mysecretpassword}@staking-db:5432/${POSTGRES_DB:-staking-db}
+      NODE_ENV: production
+    depends_on:
+      staking-db:
+        condition: service_healthy
+    restart: "no"  # Runs only once
+    networks:
+      - staking-network
+
+  staking-web:
+    build:
+      context: ../
+      dockerfile: ./docker/dev.Dockerfile
+      target: production
+      args:
+        - POSTGRES_URL=${POSTGRES_URL}
+        - NEXT_PUBLIC_ANCHOR_PROVIDER_URL=${NEXT_PUBLIC_ANCHOR_PROVIDER_URL}
+        - NEXT_PUBLIC_ENABLE_ADMIN=${NEXT_PUBLIC_ENABLE_ADMIN}
+        - NEXT_PUBLIC_API_BASE=${NEXT_PUBLIC_API_BASE}
+    container_name: staking-web
+    restart: always
+    ports:
+    - 3000:3000
+    env_file:
+      - ./.env
+    environment:
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-root}:${POSTGRES_PASSWORD:-mysecretpassword}@staking-db:5432/${POSTGRES_DB:-staking-db}
+    depends_on:
+      staking-migrations:
+        condition: service_started
+      staking-db:
+        condition: service_healthy
+    networks:
+      - staking-network
+
+networks:
+  staking-network:
+    driver: bridge
+
+volumes:
+  postgresql_data: 
