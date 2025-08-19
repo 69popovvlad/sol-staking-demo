@@ -11,3 +11,6 @@ pub use withdraw::*;
 
 pub mod claim_referral;
 pub use claim_referral::*;
+
+pub mod faucet;
+pub use faucet::*;

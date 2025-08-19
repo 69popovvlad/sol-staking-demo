@@ -27,5 +27,13 @@ pub enum CustomError {
     #[msg("Unauthorized referrer")]
     UnauthorizedReferrer,
     #[msg("Invalid fee bps")]
-    InvalidFeeBasisPoints
+    InvalidFeeBasisPoints,
+    #[msg("Amount must be greater than zero")]
+    ZeroAmount,
+    #[msg("Requested amount exceeds per-call cap")]
+    WithdrawalCapExceeded,
+    #[msg("Decimals too large to compute cap safely")]
+    DecimalsTooLarge,
+    #[msg("Amount arithmetic overflow")]
+    AmountOverflow,
 }

@@ -138,6 +138,10 @@ pub mod staking {
         update_referrer_fee_bps::handler(ctx, bps)
     }
 
+    pub fn faucet(ctx: Context<Faucet>, amount: u64) -> Result<()> {
+        faucet::handler(ctx, amount)
+    }
+
     pub fn withdraw_admin(ctx: Context<WithdrawAdmin>, amount: u64) -> Result<()> {
         withdraw_admin::handler(ctx, amount)
     }
