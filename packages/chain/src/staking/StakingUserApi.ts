@@ -257,4 +257,47 @@ export class StakingUserApi {
       .remainingAccounts(checkpointsMetas)
       .instruction();
   }
+
+  /**
+   * Faucet: transfer up to capped amount of staking tokens from the pool to user.
+   */
+  async faucetInstruction(
+    user: PublicKey,
+    stakingMint: PublicKey,
+    rewardsMint: PublicKey,
+    amount: BN
+  ): Promise<TransactionInstruction> {
+    // PDAs
+    const [globalState] = this.pdaApi.findGlobalStatePDA(
+      stakingMint,
+      rewardsMint
+    );
+    const [stakingAuthority] = this.pdaApi.findAuthorityPDA(
+      stakingMint,
+      rewardsMint
+    );
+
+    // ATAs (staking mint on both sides)
+    const userTokenAccount = await getAssociatedTokenAddress(stakingMint, user);
+    const stakingPoolAccount = await getAssociatedTokenAddress(
+      stakingMint,
+      stakingAuthority,
+      true // allowOwnerOffCurve for PDA
+    );
+
+    return this.program.methods
+      .faucet(amount)
+      .accounts({
+        user,
+        // @ts-expect-error TS-2353
+        globalState,
+        stakingAuthority,
+        stakingMint,
+        userTokenAccount,
+        stakingPoolAccount,
+        tokenProgram: TOKEN_PROGRAM_ID,
+        systemProgram: SystemProgram.programId,
+      })
+      .instruction();
+  }
 }
