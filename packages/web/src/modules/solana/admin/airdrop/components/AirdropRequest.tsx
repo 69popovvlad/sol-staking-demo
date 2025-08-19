@@ -45,7 +45,7 @@ const AirdropRequest: FC = () => {
     try {
       const airdropSignatureAdmin = await connection.requestAirdrop(
         walletContext.publicKey,
-        10 * LAMPORTS_PER_SOL
+        5 * LAMPORTS_PER_SOL
       );
       await connection.confirmTransaction(
         {
@@ -66,7 +66,7 @@ const AirdropRequest: FC = () => {
         <h2 className="text-lg font-bold mb-4">Airdrop Request</h2>
         <div className="flex flex-col gap-3">
           <div className="flex justify-between items-center">
-            <span className="text-sm opacity-70">Request 10 SOL</span>
+            <span className="text-sm opacity-70">Request 5 SOL</span>
             <button
               onClick={handleAirdrop}
               disabled={

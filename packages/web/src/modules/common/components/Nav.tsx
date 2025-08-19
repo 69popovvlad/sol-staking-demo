@@ -16,6 +16,7 @@ const Nav = () => {
     { name: "Home", href: "/" },
     { name: "Staking", href: "/staking" },
     { name: "Referrals", href: "/referrals" },
+    { name: "Faucet", href: "/faucet" },
     ...(isAdmin ? [{ name: "Admin", href: "/admin" }] : []),
   ];
 
